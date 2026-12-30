@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="en" data-theme="washi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F3EDE1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="./manifest.json">
+<title>NullKey · 零鍵 — Atelier Sync</title>
+<style>
+  :root, [data-theme="washi"] {
+    --paper: #F3EDE1;
+    --paper-elev: #FAF6EE;
+    --paper-sunk: #EAE2D2;
+    --ink: #1A1916;
+    --ink-soft: #4A453D;
+    --ink-mute: #7A7367;
+    --indigo: #1F2F3E;
+    --indigo-wash: rgba(31,47,62,0.06);
+    --vermilion: #B53A29;
+    --vermilion-wash: rgba(181,58,41,0.09);
+    --moss: #446234;
+    --moss-wash: rgba(68,98,52,0.10);
+    --rule: rgba(26,25,22,0.16);
+    --rule-strong: rgba(26,25,22,0.34);
+    --grain-op: 0.045;
+    --shadow-seal: 0 2px 0 rgba(26,25,22,0.12);
+  }
+  [data-theme="sumi"] {
+    --paper: #12110F;
+    --paper-elev: #191815;
+    --paper-sunk: #0D0C0A;
+    --ink: #EBE3D5;
+    --ink-soft: #C2B9A9;
+    --ink-mute: #888072;
+    --indigo: #D9E2EA;
+    --indigo-wash: rgba(217,226,234,0.06);
+    --vermilion: #C94D3B;
+    --vermilion-wash: rgba(201,77,59,0.13);
+    --moss: #99B65B;
+    --moss-wash: rgba(153,182,91,0.11);
+    --rule: rgba(235,227,213,0.15);
+    --rule-strong: rgba(235,227,213,0.34);
+    --grain-op: 0.055;
+    --shadow-seal: 0 2px 0 rgba(0,0,0,0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body {
+    font-family: "IBM Plex Mono", "SF Mono", "JetBrains Mono", Menlo, Consolas, ui-monospace, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    min-height: 100vh;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    transition: background .25s ease, color .25s ease;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    opacity: var(--grain-op);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  .serif {
+    font-family: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", Georgia, "Times New Roman", serif;
+    letter-spacing: 0.01em;
+  }
+
+  /* Slim ledger header */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule-strong);
+    backdrop-filter: blur(6px);
+  }
+  .hbar {
+    max-width: 1020px; margin: 0 auto;
+    padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+  .hanko {
+    display: inline-grid; place-items: center;
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--vermilion);
+    background: var(--vermilion);
+    color: #F8F3EA;
+    font-size: 11px; line-height: 1; font-weight: 700;
+    border-radius: 2px;
+    box-shadow: var(--shadow-seal);
+    user-select: none;
+  }
+  .brand-word { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-word strong { font-size: 15px; font-weight: 600; letter-spacing: 0.08em; }
+  .brand-word span { font-size: 10px; color: var(--ink-mute); letter-spacing: 0.14em; text-transform: uppercase; }
+  .hright { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .status-dot {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .status-dot i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-mute); display: inline-block; }
+  .status-dot.on i { background: var(--moss); box-shadow: 0 0 0 3px var(--moss-wash); }
+  .status-dot.wait i { background: var(--vermilion); }
+
+  /* Main reading shell */
+  main { max-width: 1020px; margin: 0 auto; padding: 28px 20px 72px; }
+
+  /* Alert strip for non-Web-BT browsers (iOS Safari) */
+  .notice-banner {
+    display: none;
+    border: 1px solid var(--vermilion);
+    background: var(--vermilion-wash);
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    font-size: 12px;
+    justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .notice-banner.show { display: flex; }
+
+  /* Woodblock Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 32px;
+    align-items: center;
+    padding: 20px 0 36px;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-mute);
+    margin-bottom: 14px;
+  }
+  .kicker .jp { color: var(--vermilion); letter-spacing: 0.22em; font-weight: 600; }
+  h1 {
+    margin: 0 0 14px;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.08;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .hero-copy p {
+    margin: 0 0 22px;
+    max-width: 44ch;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .hero-art {
+    border: 1px solid var(--rule);
+    background: var(--paper-elev);
+    padding: 14px;
+    position: relative;
+  }
+  .hero-art svg { display: block; width: 100%; height: auto; }
+  .art-caption {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px solid var(--rule);
+    font-size: 9.5px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-mute);
+  }
+  .spec-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
+    margin-top: 22px; padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-size: 10.5px; letter-spacing: 0.08em; color: var(--ink-mute);
+  }
+  .spec-strip b { color: var(--ink); font-weight: 600; }
+
+  /* Chapter sections */
+  section.chapter {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .chap-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .chap-title { display: flex; align-items: baseline; gap: 12px; }
+  .chap-no {
+    font-size: 11px; color: var(--vermilion); letter-spacing: 0.16em; font-weight: 600;
+  }
+  .chap-title h2 {
+    margin: 0; font-size: 20px; font-weight: 500; letter-spacing: 0.03em;
+  }
+  .chap-sub { font-size: 11px; color: var(--ink-mute); letter-spacing: 0.06em; }
+
+  /* Buttons */
+  button, .btn {
+    appearance: none;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+    border-radius: 1px;
+    transition: transform .08s ease, background .16s ease, color .16s ease, border-color .16s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  button:hover { background: var(--vermilion); border-color: var(--vermilion); color: #FAF6EE; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.ghost {
+    background: transparent; color: var(--ink); border-color: var(--rule-strong);
+  }
+  button.ghost:hover { border-color: var(--ink); background: var(--indigo-wash); color: var(--ink); }
+  button.seal {
+    background: var(--vermilion); border-color: var(--vermilion); color: #FAF6EE;
+  }
+  button.seal:hover { background: var(--ink); border-color: var(--ink); }
+  button.sm { padding: 6px 10px; font-size: 10px; letter-spacing: 0.08em; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* Inputs */
+  label {
+    display: block;
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: 5px;
+  }
+  input, select, textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--paper-elev);
+    border: 1px solid var(--rule-strong);
+    border-radius: 1px;
+    padding: 9px 11px;
+    outline: none;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--indigo);
+    background: var(--paper-elev);
+    box-shadow: inset 2px 0 0 var(--vermilion);
+  }
+  textarea { resize: vertical; min-height: 76px; font-size: 11.5px; line-height: 1.5; }
+  .field { margin-bottom: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .inline-pw { display: flex; gap: 6px; }
+  .inline-pw input { flex: 1; }
+  .checkline { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 11.5px; color: var(--ink-soft); }
+  .checkline input { width: auto; accent-color: var(--vermilion); }
+
+  /* PIN & Auth panel */
+  .pin-grid {
+    display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: end;
+    padding: 20px;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-elev);
+  }
+  #pinInput {
+    font-size: 24px; letter-spacing: 0.32em; text-align: center;
+    padding: 10px;
+  }
+  .meta-note { font-size: 11.5px; color: var(--ink-soft); }
+  .feedback { margin-top: 10px; font-size: 11.5px; min-height: 18px; }
+  .feedback.ok { color: var(--moss); font-weight: 600; }
+  .feedback.err { color: var(--vermilion); font-weight: 600; }
+
+  /* Form sheet */
+  .sheet {
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-elev);
+    padding: 20px;
+  }
+  .sheet-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 12px; margin-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* Bulk row cards */
+  .rowcard {
+    border: 1px solid var(--rule);
+    border-left: 2px solid var(--indigo);
+    background: var(--paper);
+    padding: 14px;
+    margin-top: 10px;
+  }
+  .rowcard-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; padding-bottom: 6px;
+    border-bottom: 1px dashed var(--rule);
+    font-size: 10.5px; color: var(--ink-mute); letter-spacing: 0.1em;
+  }
+
+  /* Ledger table for vault entries */
+  .ledger { border-top: 1px solid var(--rule-strong); }
+  .entry-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 13px 4px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .entry-main { min-width: 0; }
+  .entry-title {
+    font-size: 14px; font-weight: 600; color: var(--ink);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .entry-user { font-size: 11.5px; color: var(--ink-mute); word-break: break-all; }
+  .stamp {
+    display: inline-block;
+    font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 1px 6px;
+    border: 1px solid var(--vermilion);
+    color: var(--vermilion);
+    line-height: 1.5;
+  }
+  .stamp.moss { border-color: var(--moss); color: var(--moss); }
+  .stamp.fav { background: var(--vermilion); color: #FAF6EE; }
+
+  .hidden { display: none !important; }
+
+  /* Tabs inside unlocked workspace */
+  .tabs {
+    display: flex; gap: 0; border-bottom: 1px solid var(--rule-strong); margin-bottom: 22px; overflow-x: auto;
+  }
+  .tab {
+    background: transparent; color: var(--ink-mute); border: none;
+    border-bottom: 2px solid transparent;
+    padding: 11px 18px; font-size: 11px; letter-spacing: 0.11em;
+    white-space: nowrap;
+  }
+  .tab:hover { background: transparent; color: var(--ink); border-color: transparent; border-bottom-color: var(--rule-strong); }
+  .tab.active { color: var(--ink); border-bottom-color: var(--vermilion); }
+
+  footer.page-foot {
+    margin-top: 20px;
+    padding-top: 10px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    font-size: 10.5px; color: var(--ink-mute); letter-spacing: 0.08em;
+  }
+
+  /* Responsive */
+  @media (max-width: 780px) {
+    .hero { grid-template-columns: 1fr; gap: 22px; }
+    .pin-grid { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .hbar { padding: 10px 14px; }
+    main { padding: 18px 14px 56px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hbar">
+    <div class="brand">
+      <div class="hanko serif" aria-hidden="true">零</div>
+      <div class="brand-word">
+        <strong class="serif">NULLKEY · 零鍵</strong>
+        <span>NullSpinach Atelier</span>
+      </div>
+    </div>
+    <div class="hright">
+      <span id="connPill" class="status-dot"><i></i><span id="connText">Offline</span></span>
+      <button id="themeBtn" type="button" class="ghost sm" onclick="toggleTheme()">Sumi Dark</button>
+      <button id="exitTopBtn" type="button" class="seal sm hidden" onclick="saveAndExit()">Exit Portal</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="safariBanner" class="notice-banner">
+    <div>
+      <strong>iOS Web Bluetooth Note:</strong> Apple Safari does not support Web Bluetooth.
+      Open this exact URL in <strong>Bluefy</strong> (free on the App Store) — your Wi-Fi stays alive.
+    </div>
+    <button type="button" class="ghost sm" onclick="copyUrl()">Copy URL</button>
+  </div>
+
+  <!-- HERO + CONNECT -->
+  <section id="connectStage" class="hero">
+    <div class="hero-copy">
+      <div class="kicker"><span class="jp serif">〇一 · 接続</span><span>Bluetooth Low Energy · Zero Cable</span></div>
+      <h1 class="serif">Silent keys,<br>sealed in ink.</h1>
+      <p>
+        Pair wirelessly with your <strong>Cardputer-Adv</strong> over LE Secure Connections.
+        Import credentials, bind linked 2FA seeds, and synchronize UTC time in under a second
+        while your phone keeps its Wi-Fi and 5G connection intact.
+      </p>
+      <div class="btn-row">
+        <button id="connectBtn" type="button" onclick="bleConnect()">Connect NullKey</button>
+        <button id="demoHintBtn" type="button" class="ghost" onclick="toggleSteps()">How It Works</button>
+      </div>
+      <div id="connectMsg" class="feedback"></div>
+      <div id="howSteps" class="sheet hidden" style="margin-top:14px;padding:14px 16px;">
+        <div class="meta-note">
+          <strong>1.</strong> Unlock NullKey on Cardputer-Adv and press <strong>Fn + P</strong>.<br>
+          <strong>2.</strong> Tap <strong>Connect NullKey</strong> above. If pairing for the first time, enter the <strong>BLE Link Key</strong> shown on screen.<br>
+          <strong>3.</strong> Once paired, enter the <strong>6-digit Portal PIN</strong> shown on the Cardputer display.<br>
+          <strong>4.</strong> If upgrading from Build #16, tap <em>Forget This Device</em> once in iPhone Bluetooth settings.
+        </div>
+      </div>
+      <div class="spec-strip">
+        <span><b>CIPHER</b> AES-256-GCM</span>
+        <span><b>LINK</b> LE SC · MITM</span>
+        <span><b>STORAGE</b> Zero Cloud</span>
+        <span><b>NETWORK</b> Wi-Fi Kept</span>
+      </div>
+    </div>
+
+    <!-- Original minimal sumi-e & geometric woodblock print (leaf + key + subtle Buddy gaze) -->
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.02"/>
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.10"/>
+          </linearGradient>
+        </defs>
+        <!-- Subtle shoji frame -->
+        <rect x="12" y="12" width="396" height="316" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/>
+        <line x1="12" y1="252" x2="408" y2="252" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/>
+        <line x1="312" y1="12" x2="312" y2="328" stroke="currentColor" stroke-opacity="0.09" stroke-width="1"/>
+
+        <!-- Layered paper mountains -->
+        <path d="M12 246 Q88 188 168 220 T336 196 L408 214 L408 252 L12 252 Z" fill="url(#mist)"/>
+        <path d="M12 252 Q120 218 226 238 T408 228" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>
+
+        <!-- Hand-tapered calligraphic ensō brush stroke with kasure (dry-brush) tail -->
+        <path d="M226 50
+                 C164 36, 98 76, 86 146
+                 C75 208, 118 258, 178 265
+                 C244 272, 304 226, 304 158
+                 C304 126, 290 98, 271 80
+                 C285 102, 294 129, 292 158
+                 C289 214, 240 256, 182 251
+                 C126 246, 93 201, 102 146
+                 C112 87, 169 51, 224 63
+                 C233 65, 241 62, 242 57
+                 C243 52, 235 51, 226 50 Z"
+              fill="currentColor" fill-opacity="0.88"/>
+        <!-- Dry-brush kasure ink wisps -->
+        <path d="M248 56 C259 61, 267 68, 273 75" fill="none" stroke="currentColor" stroke-opacity="0.34" stroke-width="4" stroke-linecap="round"/>
+        <path d="M254 67 C266 74, 276 84, 282 95" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 5"/>
+        <path d="M97 196 C104 218, 119 236, 138 247" fill="none" stroke="var(--paper-elev)" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round"/>
+
+        <!-- Quiet NullSpinach Buddy geometric gaze rising cleanly inside the ensō -->
+        <g transform="translate(154,104)">
+          <rect x="0" y="20" width="84" height="60" rx="18" fill="var(--paper-elev)" stroke="currentColor" stroke-width="2.2"/>
+          <!-- Leaf sprout on crown -->
+          <path d="M42 20 C42 6, 56 -6, 70 -4 C68 10, 56 18, 42 20 Z" fill="var(--moss)" fill-opacity="0.92"/>
+          <path d="M42 20 C42 8, 28 -2, 16 2 C20 14, 30 20, 42 20 Z" fill="var(--moss)" fill-opacity="0.58"/>
+          <path d="M42 20 L60 4" fill="none" stroke="var(--paper-elev)" stroke-width="1.2" stroke-opacity="0.8"/>
+          <!-- Calm serene eyes -->
+          <circle cx="28" cy="49" r="4.3" fill="currentColor"/>
+          <circle cx="56" cy="49" r="4.3" fill="currentColor"/>
+          <path d="M36 61 Q42 66 48 61" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <!-- Key silhouette resting cleanly above bottom brush stroke -->
+          <line x1="42" y1="80" x2="42" y2="112" stroke="var(--indigo)" stroke-width="2.4"/>
+          <circle cx="42" cy="117" r="5.2" fill="none" stroke="var(--vermilion)" stroke-width="2.2"/>
+          <path d="M42 93 h11 M42 102 h7" stroke="var(--indigo)" stroke-width="2.2"/>
+        </g>
+
+        <!-- Minimal falling leaf accent -->
+        <path d="M70 96 C78 86, 94 86, 98 98 C88 104, 76 104, 70 96 Z" fill="var(--moss)" fill-opacity="0.55" transform="rotate(-24 84 96)"/>
+
+        <!-- Vertical Japanese motto -->
+        <g transform="translate(352,44)" fill="currentColor" fill-opacity="0.62" font-size="14" class="serif">
+          <text x="0" y="0">無</text>
+          <text x="0" y="22">線</text>
+          <text x="0" y="44">の</text>
+          <text x="0" y="66">静</text>
+          <text x="0" y="88">寂</text>
+        </g>
+
+        <!-- Authentic carved vermilion hanko seal -->
+        <g transform="translate(338,266)">
+          <rect x="0" y="0" width="46" height="46" fill="var(--vermilion)" rx="3"/>
+          <rect x="4" y="4" width="38" height="38" fill="none" stroke="#F8F3EA" stroke-width="1.3" stroke-opacity="0.9"/>
+          <text x="23" y="22" text-anchor="middle" fill="#F8F3EA" font-size="14" font-weight="700" class="serif">零</text>
+          <text x="23" y="37" text-anchor="middle" fill="#F8F3EA" font-size="14" font-weight="700" class="serif">鍵</text>
+        </g>
+
+        <!-- Bottom blueprint metadata inside frame -->
+        <text x="28" y="282" fill="currentColor" fill-opacity="0.5" font-size="9.5" letter-spacing="2">PRINT XVII — BLE ATT 247</text>
+        <text x="28" y="300" fill="currentColor" fill-opacity="0.38" font-size="9" letter-spacing="1.5">NO SERVER · NO TELEMETRY · LOCAL CRYPTO</text>
+      </svg>
+      <div class="art-caption">
+        <span>Fig. 17 — Ensō &amp; Leaf-Key</span>
+        <span>NullSpinach · 鍵</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIN AUTH STAGE -->
+  <section id="authStage" class="chapter hidden">
+    <div class="chap-head">
+      <div class="chap-title">
+        <span class="chap-no serif">〇二 · 認証</span>
+        <h2 class="serif">Verify Portal PIN</h2>
+      </div>
+      <span class="chap-sub" id="mtuLabel">ATT MTU: negotiating…</span>
+    </div>
+    <div class="pin-grid">
+      <div>
+        <label for="pinInput">6-Digit One-Time PIN</label>
+        <input id="pinInput" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000"
+               onkeydown="if(event.key==='Enter')authPortal()">
+      </div>
+      <div>
+        <div class="meta-note" style="margin-bottom:10px;">
+          Read the <strong>PORTAL PIN</strong> displayed on your Cardputer-Adv screen.
+          After 5 failed attempts the BLE sync session locks and wipes itself cleanly.
+        </div>
+        <div class="btn-row">
+          <button type="button" onclick="authPortal()">Unlock Session</button>
+          <button type="button" class="ghost" onclick="bleDisconnect()">Cancel</button>
+        </div>
+        <div id="authMsg" class="feedback"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKSPACE STAGE -->
+  <div id="appStage" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:18px 0 8px;">
+      <div>
+        <span id="slotsLabel" style="font-size:11.5px;color:var(--ink-soft);letter-spacing:0.06em;">Slots: —</span>
+        <span id="clockBadge" style="margin-left:14px;font-size:11px;color:var(--moss);"></span>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="ghost sm" onclick="syncClock(false)">Sync Clock</button>
+        <button type="button" class="ghost sm" onclick="loadList()">Refresh</button>
+        <button type="button" class="seal sm" onclick="saveAndExit()">Save &amp; Exit</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="vault" onclick="switchTab('vault')">〇三 · Vault Ledger</button>
+      <button type="button" class="tab" data-tab="bulk" onclick="switchTab('bulk')">〇四 · Bulk + CSV</button>
+      <button type="button" class="tab" data-tab="add" onclick="switchTab('add')">〇五 · Add / Edit</button>
+    </div>
+
+    <div id="globalMsg" class="feedback" style="margin:0 0 12px;"></div>
+
+    <!-- TAB: VAULT LIST -->
+    <section id="tab-vault" style="padding:0;">
+      <div class="grid-2" style="margin-bottom:14px;align-items:end;">
+        <div>
+          <label for="searchBox">Filter Entries</label>
+          <input id="searchBox" placeholder="Search title or username…" oninput="renderList()">
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="ghost sm" onclick="startNewEntry()">+ New Entry</button>
+        </div>
+      </div>
+      <div id="list" class="ledger"></div>
+    </section>
+
+    <!-- TAB: BULK IMPORT -->
+    <section id="tab-bulk" class="hidden" style="padding:0;">
+      <div class="sheet">
+        <div class="sheet-bar">
+          <div>
+            <strong class="serif" style="font-size:16px;">Bulk Credential &amp; Linked 2FA</strong>
+            <div id="bulkInfo" class="meta-note">0 rows · 0 slots needed</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="ghost sm" onclick="addBulkRow()">+ Row</button>
+            <button type="button" class="ghost sm" onclick="clearBulk()">Clear</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="csvBox">Paste CSV (Bitwarden / Chrome headers auto-detected, or <code>title,user,pass,totp_or_otpauth,note</code>)</label>
+          <textarea id="csvBox" placeholder="GitHub,me@mail.com,s3cr3t!,JBSWY3DPEHPK3PXP,recovery note&#10;Discord,me@mail.com,pass99,otpauth://totp/Discord:me?secret=GEZDGNBVGY3TQOJQ,"></textarea>
+        </div>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button type="button" class="ghost sm" onclick="parseCsv()">Parse CSV Into Rows</button>
+          <button type="button" onclick="uploadBulk()">Upload All (1 SD Write)</button>
+        </div>
+        <div id="bulkMsg" class="feedback"></div>
+        <div id="bulkRows"></div>
+      </div>
+    </section>
+
+    <!-- TAB: SINGLE ADD/EDIT -->
+    <section id="tab-add" class="hidden" style="padding:0;">
+      <div class="sheet">
+        <div class="sheet-bar">
+          <strong id="formHdr" class="serif" style="font-size:16px;">Add Entry</strong>
+          <button type="button" class="ghost sm" onclick="clearForm()">Clear Form</button>
+        </div>
+        <input id="eIdx" type="hidden" value="-1">
+        <div class="grid-2">
+          <div class="field">
+            <label for="eType">Type</label>
+            <select id="eType">
+              <option value="0">Login (+ Optional Linked 2FA)</option>
+              <option value="1">2FA Seed Only</option>
+              <option value="2">Secure Note</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="eTitle">Title *</label>
+            <input id="eTitle" maxlength="35" placeholder="GitHub, Proton, Bank…">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="eUser">Username / Email</label>
+            <input id="eUser" maxlength="63" placeholder="you@domain.com">
+          </div>
+          <div class="field">
+            <label for="ePass">Password</label>
+            <div class="inline-pw">
+              <input id="ePass" maxlength="95" placeholder="password">
+              <button type="button" class="ghost sm" onclick="ePass.value=randPw()">Gen</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="eTotp">2FA Secret (Base32 or otpauth:// URI — links automatically)</label>
+          <input id="eTotp" maxlength="160" placeholder="JBSWY3DPEHPK3PXP" onchange="applySingleOtp()">
+        </div>
+        <div class="grid-3">
+          <div class="field"><label for="eAlg">Hash</label><select id="eAlg"><option value="0">SHA1</option><option value="1">SHA256</option><option value="2">SHA512</option></select></div>
+          <div class="field"><label for="eDig">Digits</label><select id="eDig"><option value="6">6</option><option value="8">8</option></select></div>
+          <div class="field"><label for="ePer">Period</label><select id="ePer"><option value="30">30s</option><option value="60">60s</option></select></div>
+        </div>
+        <div class="field">
+          <label for="eNote">Note</label>
+          <input id="eNote" maxlength="255" placeholder="Optional note or recovery hint">
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:6px;">
+          <label class="checkline"><input id="eFav" type="checkbox"> Mark as Favorite</label>
+          <button type="button" onclick="saveSingleEntry()">Encrypt &amp; Save to SD</button>
+        </div>
+        <div id="entryMsg" class="feedback"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="page-foot">
+    <span>零鍵 · NullSpinach Hardware Security Atelier</span>
+    <span>Runs 100% locally in your browser · Zero backend · MITM-bonded BLE</span>
+  </footer>
+</main>
+
+<script>
+const SVC_UUID  = '7a9e0001-4b2c-4f8d-9c31-6e5a8d10b4c7';
+const RX_UUID   = '7a9e0002-4b2c-4f8d-9c31-6e5a8d10b4c7';
+const TX_UUID   = '7a9e0003-4b2c-4f8d-9c31-6e5a8d10b4c7';
+const INFO_UUID = '7a9e0004-4b2c-4f8d-9c31-6e5a8d10b4c7';
+
+const FRAME_VER = 0x10, KIND_CMD = 0x01, KIND_RSP = 0x02;
+const F_FIRST = 0x01, F_LAST = 0x02, F_ABORT = 0x04;
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+let bleDev = null, rxChar = null, txChar = null;
+let tok = '', rows = [], maxSlots = 64, usedSlots = 0, bseq = 0;
+let seqCtr = 1, activeMtu = 23, txPayCap = 16;
+let pending = new Map();
+let rxReasm = { seq: -1, nextFrag: 0, buf: [] };
+let cmdQueue = Promise.resolve();
+
+/* Theme */
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'sumi' ? 'washi' : 'sumi';
+  document.documentElement.setAttribute('data-theme', next);
+  themeBtn.textContent = next === 'sumi' ? 'Washi Light' : 'Sumi Dark';
+  document.querySelector('meta[name="theme-color"]').content = next === 'sumi' ? '#12110F' : '#F3EDE1';
+  try { localStorage.setItem('nk_theme', next); } catch (e) {}
+}
+(function initTheme() {
+  try {
+    const saved = localStorage.getItem('nk_theme');
+    if (saved === 'sumi') {
+      document.documentElement.setAttribute('data-theme', 'sumi');
+      themeBtn.textContent = 'Washi Light';
+      document.querySelector('meta[name="theme-color"]').content = '#12110F';
+    }
+  } catch (e) {}
+  if (!navigator.bluetooth) {
+    safariBanner.classList.add('show');
+    connectBtn.disabled = true;
+    connectMsg.className = 'feedback err';
+    connectMsg.textContent = 'Web Bluetooth unavailable here — open in Bluefy (iOS) or Chrome/Edge.';
+  }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+})();
+
+function copyUrl() {
+  navigator.clipboard?.writeText(location.href).then(() => {
+    connectMsg.className = 'feedback ok';
+    connectMsg.textContent = 'URL copied — paste it into Bluefy.';
+  }).catch(() => {});
+}
+function toggleSteps() { howSteps.classList.toggle('hidden'); }
+function setStatus(cls, text) {
+  connPill.className = 'status-dot ' + cls;
+  connText.textContent = text;
+}
+function showMsg(el, text, ok) {
+  el.className = 'feedback ' + (ok === undefined ? '' : ok ? 'ok' : 'err');
+  el.textContent = text || '';
+}
+function esc(s) {
+  return (s || '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function randPw() {
+  const chars = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%^&*-_=+';
+  const a = new Uint32Array(20);
+  crypto.getRandomValues(a);
+  return [...a].map((x) => chars[x % chars.length]).join('');
+}
+
+/* BLE framing & notifications */
+function onNotify(ev) {
+  const dv = ev.target.value;
+  if (!dv || dv.byteLength < 4) return;
+  const bytes = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+  const vk = bytes[0], flags = bytes[1], seq = bytes[2], frag = bytes[3];
+  if ((vk & 0xF0) !== FRAME_VER || (vk & 0x0F) !== KIND_RSP) return;
+  if (flags & F_ABORT) { rxReasm = { seq: -1, nextFrag: 0, buf: [] }; return; }
+
+  const pay = bytes.slice(4);
+  if (flags & F_FIRST) {
+    if (frag !== 0) return;
+    rxReasm = { seq, nextFrag: 0, buf: [] };
+  }
+  if (rxReasm.seq !== seq || rxReasm.nextFrag !== frag) {
+    rxReasm = { seq: -1, nextFrag: 0, buf: [] };
+    return;
+  }
+  rxReasm.buf.push(pay);
+  rxReasm.nextFrag++;
+  if (flags & F_LAST) {
+    const total = rxReasm.buf.reduce((s, x) => s + x.length, 0);
+    const merged = new Uint8Array(total);
+    let off = 0;
+    for (const part of rxReasm.buf) { merged.set(part, off); off += part.length; }
+    rxReasm = { seq: -1, nextFrag: 0, buf: [] };
+    let obj;
+    try { obj = JSON.parse(dec.decode(merged)); } catch (e) { return; }
+    const p = pending.get(seq);
+    if (!p) return;
+    if (p.stream) {
+      if (obj.ok === 0) { pending.delete(seq); clearTimeout(p.tm); p.reject(new Error(obj.err || 'error')); return; }
+      if (obj.t === 'h') { p.meta = obj; }
+      else if (obj.t === 'i' && obj.d) { p.items.push(obj.d); }
+      else if (obj.t === 'e') { pending.delete(seq); clearTimeout(p.tm); p.resolve({ meta: p.meta, items: p.items }); }
+    } else {
+      pending.delete(seq);
+      clearTimeout(p.tm);
+      p.resolve(obj);
+    }
+  }
+}
+
+async function writeFrame(pkt) {
+  if (rxChar.writeValueWithResponse) return rxChar.writeValueWithResponse(pkt);
+  return rxChar.writeValue(pkt);
+}
+
+function sendCmd(obj, stream = false, timeoutMs = 15000) {
+  const run = async () => {
+    if (!rxChar || !bleDev?.gatt?.connected) throw new Error('BLE disconnected');
+    const seq = (seqCtr++) & 0xFF;
+    const raw = enc.encode(JSON.stringify(obj));
+    const cap = Math.max(16, txPayCap);
+    const wait = new Promise((resolve, reject) => {
+      const tm = setTimeout(() => { pending.delete(seq); reject(new Error('Timeout waiting for NullKey')); }, timeoutMs);
+      pending.set(seq, { resolve, reject, tm, stream, items: [], meta: null });
+    });
+    let off = 0, frag = 0;
+    do {
+      const take = Math.min(cap, raw.length - off);
+      const flags = (frag === 0 ? F_FIRST : 0) | (off + take >= raw.length ? F_LAST : 0);
+      const pkt = new Uint8Array(4 + take);
+      pkt[0] = FRAME_VER | KIND_CMD;
+      pkt[1] = flags;
+      pkt[2] = seq;
+      pkt[3] = frag;
+      if (take > 0) pkt.set(raw.slice(off, off + take), 4);
+      await writeFrame(pkt);
+      off += take;
+      frag++;
+    } while (off < raw.length);
+    return wait;
+  };
+  const next = cmdQueue.then(run, run);
+  cmdQueue = next.catch(() => {});
+  return next;
+}
+
+async function bleConnect() {
+  showMsg(connectMsg, 'Scanning for NullKey…');
+  setStatus('wait', 'Pairing');
+  try {
+    bleDev = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [SVC_UUID] }],
+    });
+    bleDev.addEventListener('gattserverdisconnected', onDisconnected);
+    const server = await bleDev.gatt.connect();
+    const svc = await server.getPrimaryService(SVC_UUID);
+    rxChar = await svc.getCharacteristic(RX_UUID);
+    txChar = await svc.getCharacteristic(TX_UUID);
+    try {
+      const infoChar = await svc.getCharacteristic(INFO_UUID);
+      const iv = await infoChar.readValue();
+      if (iv.byteLength >= 4) {
+        const chunk = iv.getUint8(2) | (iv.getUint8(3) << 8);
+        if (chunk >= 16 && chunk <= 240) txPayCap = chunk;
+        mtuLabel.textContent = 'Chunk: ' + txPayCap + ' B';
+      }
+    } catch (e) {}
+    await txChar.startNotifications();
+    txChar.addEventListener('characteristicvaluechanged', onNotify);
+
+    showMsg(connectMsg, '');
+    connectStage.classList.add('hidden');
+    authStage.classList.remove('hidden');
+    pinInput.value = '';
+    setStatus('wait', 'PIN Required');
+    pinInput.focus();
+  } catch (e) {
+    setStatus('', 'Offline');
+    showMsg(connectMsg, e.message || 'Connection cancelled', false);
+  }
+}
+
+function onDisconnected() {
+  for (const [, p] of pending) { clearTimeout(p.tm); p.reject(new Error('Disconnected')); }
+  pending.clear();
+  rxChar = null; txChar = null; tok = ''; activeMtu = 23; txPayCap = 16;
+  setStatus('', 'Offline');
+  exitTopBtn.classList.add('hidden');
+  appStage.classList.add('hidden');
+  authStage.classList.add('hidden');
+  connectStage.classList.remove('hidden');
+  showMsg(connectMsg, 'Disconnected from NullKey.', false);
+}
+
+function bleDisconnect() {
+  try { bleDev?.gatt?.disconnect(); } catch (e) {}
+  onDisconnected();
+}
+
+async function authPortal() {
+  const pin = pinInput.value.trim();
+  if (pin.length !== 6) { showMsg(authMsg, 'Enter the 6-digit Portal PIN.', false); return; }
+  showMsg(authMsg, 'Verifying…');
+  try {
+    const r = await sendCmd({ c: 'AUTH', pin });
+    if (!r.ok) {
+      showMsg(authMsg, r.code === 423 ? 'Portal locked (5 fails).' : 'Wrong PIN.', false);
+      if (r.code === 423) setTimeout(bleDisconnect, 600);
+      return;
+    }
+    tok = r.tok;
+    maxSlots = r.max || 64;
+    usedSlots = r.count || 0;
+    if (r.mtu >= 23) {
+      activeMtu = r.mtu;
+      txPayCap = Math.max(16, Math.min(activeMtu - 3, 244) - 4);
+      mtuLabel.textContent = `ATT MTU: ${activeMtu} B (${txPayCap} B payload)`;
+    }
+    authStage.classList.add('hidden');
+    appStage.classList.remove('hidden');
+    exitTopBtn.classList.remove('hidden');
+    setStatus('on', 'Synced · BLE');
+    await syncClock(true);
+    await loadList();
+    if (!bulkRows.children.length) addBulkRow();
+  } catch (e) {
+    showMsg(authMsg, e.message, false);
+  }
+}
+
+function switchTab(name) {
+  for (const b of document.querySelectorAll('.tab')) {
+    b.classList.toggle('active', b.dataset.tab === name);
+  }
+  for (const t of ['vault', 'bulk', 'add']) {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+  }
+}
+
+async function syncClock(auto) {
+  try {
+    const utc = Math.floor(Date.now() / 1000);
+    const r = await sendCmd({ c: 'TIME', tok, utc });
+    if (r.ok) {
+      const hm = new Date(utc * 1000).toISOString().slice(11, 16) + ' UTC';
+      clockBadge.textContent = 'Clock ✓ ' + hm;
+      if (!auto) showMsg(globalMsg, 'UTC clock synchronized (' + hm + ').', true);
+    } else {
+      showMsg(globalMsg, 'Clock sync failed: ' + (r.err || 'err'), false);
+    }
+  } catch (e) { showMsg(globalMsg, e.message, false); }
+}
+
+async function loadList() {
+  try {
+    const res = await sendCmd({ c: 'LIST', tok }, true, 25000);
+    rows = res.items || [];
+    maxSlots = res.meta?.max || maxSlots;
+    usedSlots = res.meta?.count ?? rows.length;
+    slotsLabel.textContent = `Slots: ${usedSlots} / ${maxSlots} (${Math.max(0, maxSlots - usedSlots)} free)`;
+    updBulkInfo();
+    renderList();
+  } catch (e) { showMsg(globalMsg, e.message, false); }
+}
+
+function renderList() {
+  const q = (searchBox.value || '').trim().toLowerCase();
+  const filtered = rows.filter((e) => !q || (e.title || '').toLowerCase().includes(q) || (e.user || '').toLowerCase().includes(q));
+  if (!filtered.length) {
+    list.innerHTML = '<div style="padding:26px 4px;color:var(--ink-mute);font-size:12px;">No entries match. Use <strong>Bulk + CSV</strong> or <strong>Add / Edit</strong>.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map((e) => `
+    <div class="entry-row">
+      <div class="entry-main">
+        <div class="entry-title">
+          <span class="serif">${esc(e.title)}</span>
+          ${e.fav ? '<span class="stamp fav">Fav</span>' : ''}
+          ${e.type === 1 ? '<span class="stamp">2FA</span>' : (e.has_totp ? '<span class="stamp moss">+2FA</span>' : '')}
+          ${e.type === 2 ? '<span class="stamp">Note</span>' : ''}
+        </div>
+        <div class="entry-user">${esc(e.user || (e.type === 2 ? '(secure note)' : '—'))}</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="ghost sm" onclick="editEntry(${e.i})">Edit</button>
+        <button type="button" class="ghost sm" onclick="delEntry(${e.i})">Del</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* otpauth:// + Base32 cleaner */
+function cleanOtp(v, tEl, uEl, aEl, dEl, pEl) {
+  v = (v || '').trim();
+  if (!v) return '';
+  if (v.toLowerCase().startsWith('otpauth://')) {
+    try {
+      const u = new URL(v), q = u.searchParams;
+      if (q.get('secret')) v = q.get('secret');
+      if (q.get('issuer') && tEl && !tEl.value) tEl.value = q.get('issuer');
+      const lbl = decodeURIComponent(u.pathname.slice(1));
+      if (lbl.includes(':') && uEl && !uEl.value) uEl.value = lbl.split(':').slice(1).join(':');
+      const al = (q.get('algorithm') || 'SHA1').toUpperCase();
+      if (aEl) aEl.value = al === 'SHA256' ? '1' : al === 'SHA512' ? '2' : '0';
+      if (dEl) dEl.value = q.get('digits') === '8' ? '8' : '6';
+      if (pEl) pEl.value = q.get('period') === '60' ? '60' : '30';
+    } catch (e) {}
+  }
+  return v.replace(/[\s-]+/g, '').toUpperCase();
+}
+function applySingleOtp() { eTotp.value = cleanOtp(eTotp.value, eTitle, eUser, eAlg, eDig, ePer); }
+
+function startNewEntry() { clearForm(); switchTab('add'); }
+function clearForm() {
+  eIdx.value = '-1'; formHdr.textContent = 'Add Entry';
+  eType.value = '0'; eTitle.value = ''; eUser.value = '';
+  ePass.value = ''; ePass.placeholder = 'password';
+  eTotp.value = ''; eTotp.placeholder = 'JBSWY3DPEHPK3PXP';
+  eNote.value = ''; eNote.placeholder = 'Optional note or recovery hint';
+  eAlg.value = '0'; eDig.value = '6'; ePer.value = '30'; eFav.checked = false;
+  showMsg(entryMsg, '');
+}
+function editEntry(i) {
+  const e = rows.find((x) => x.i === i);
+  if (!e) return;
+  eIdx.value = String(i);
+  formHdr.textContent = 'Edit Entry — Blank Keeps Existing';
+  eType.value = String(e.type || 0);
+  eTitle.value = e.title || '';
+  eUser.value = e.user || '';
+  ePass.value = ''; ePass.placeholder = 'leave blank to keep existing';
+  eTotp.value = ''; eTotp.placeholder = e.has_totp ? 'leave blank to keep existing' : 'JBSWY3DPEHPK3PXP';
+  eNote.value = ''; eNote.placeholder = 'leave blank to keep existing';
+  eAlg.value = String(e.alg || 0);
+  eDig.value = String(e.dig === 8 ? 8 : 6);
+  ePer.value = String(e.per === 60 ? 60 : 30);
+  eFav.checked = !!e.fav;
+  showMsg(entryMsg, '');
+  switchTab('add');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function saveSingleEntry() {
+  applySingleOtp();
+  showMsg(entryMsg, 'Encrypting to SD…');
+  try {
+    const r = await sendCmd({
+      c: 'ENTRY', tok, stage: 0,
+      idx: parseInt(eIdx.value, 10),
+      type: parseInt(eType.value, 10),
+      title: eTitle.value, user: eUser.value, pass: ePass.value,
+      totp: eTotp.value, alg: parseInt(eAlg.value, 10),
+      dig: parseInt(eDig.value, 10), per: parseInt(ePer.value, 10),
+      note: eNote.value, fav: eFav.checked ? 1 : 0,
+    }, false, 20000);
+    if (r.ok) {
+      clearForm();
+      showMsg(entryMsg, 'Saved & encrypted to SD.', true);
+      showMsg(globalMsg, 'Entry encrypted to SD.', true);
+      await loadList();
+    } else {
+      showMsg(entryMsg, r.err || 'Save failed', false);
+    }
+  } catch (e) { showMsg(entryMsg, e.message, false); }
+}
+
+async function delEntry(i) {
+  const e = rows.find((x) => x.i === i);
+  if (!e || !confirm(`Erase "${e.title}" from SD?`)) return;
+  try {
+    const r = await sendCmd({ c: 'DEL', tok, idx: i }, false, 20000);
+    if (r.ok) { showMsg(globalMsg, 'Deleted & saved.', true); await loadList(); }
+    else showMsg(globalMsg, r.err || 'Delete failed', false);
+  } catch (err) { showMsg(globalMsg, err.message, false); }
+}
+
+/* Bulk editor + CSV parser */
+function addBulkRow(o) {
+  o = o || {};
+  const id = 'br' + (++bseq);
+  const d = document.createElement('div');
+  d.className = 'rowcard'; d.id = id;
+  d.innerHTML = `
+    <div class="rowcard-bar">
+      <span>ROW #${String(bseq).padStart(2, '0')}</span>
+      <button type="button" class="ghost sm" onclick="document.getElementById('${id}').remove();updBulkInfo()">Remove</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Type</label>
+        <select class="bt" onchange="updBulkInfo()">
+          <option value="0" ${o.type==0||o.type===undefined?'selected':''}>Login + Linked 2FA</option>
+          <option value="1" ${o.type==1?'selected':''}>2FA Only</option>
+          <option value="2" ${o.type==2?'selected':''}>Secure Note</option>
+        </select>
+      </div>
+      <div class="field"><label>Title *</label><input class="bti" maxlength="35" value="${esc(o.title)}" placeholder="Service"></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Username</label><input class="bu" maxlength="63" value="${esc(o.user)}" placeholder="you@mail.com"></div>
+      <div class="field"><label>Password</label><div class="inline-pw"><input class="bp" maxlength="95" value="${esc(o.pass)}"><button type="button" class="ghost sm" onclick="this.previousElementSibling.value=randPw()">Gen</button></div></div>
+    </div>
+    <div class="field"><label>Linked 2FA (Base32 or otpauth://)</label><input class="bo" maxlength="160" value="${esc(o.totp)}" placeholder="Optional 2FA key" onchange="bulkOtp(this)" oninput="updBulkInfo()"></div>
+    <div class="grid-3">
+      <div class="field"><select class="ba"><option value="0">SHA1</option><option value="1">SHA256</option><option value="2">SHA512</option></select></div>
+      <div class="field"><select class="bd"><option value="6">6d</option><option value="8">8d</option></select></div>
+      <div class="field"><select class="bpe"><option value="30">30s</option><option value="60">60s</option></select></div>
+    </div>
+    <div class="grid-2" style="align-items:end;">
+      <div class="field" style="margin:0;"><label>Note</label><input class="bn" maxlength="255" value="${esc(o.note)}" placeholder="Optional note"></div>
+      <label class="checkline" style="padding:8px 0;"><input class="bf" type="checkbox" ${o.fav?'checked':''}> Favorite</label>
+    </div>`;
+  if (o.totp) bulkOtp(d.querySelector('.bo'));
+  bulkRows.appendChild(d);
+  updBulkInfo();
+}
+function bulkOtp(el) {
+  const c = el.closest('.rowcard');
+  el.value = cleanOtp(el.value, c.querySelector('.bti'), c.querySelector('.bu'), c.querySelector('.ba'), c.querySelector('.bd'), c.querySelector('.bpe'));
+  updBulkInfo();
+}
+function clearBulk() { bulkRows.innerHTML = ''; bseq = 0; showMsg(bulkMsg, ''); updBulkInfo(); }
+function updBulkInfo() {
+  const cs = [...bulkRows.querySelectorAll('.rowcard')];
+  let need = 0;
+  for (const c of cs) {
+    const t = +c.querySelector('.bt').value;
+    need += t === 1 ? 1 : (1 + (c.querySelector('.bo').value.trim() ? 1 : 0));
+  }
+  const free = Math.max(0, maxSlots - usedSlots);
+  bulkInfo.textContent = `${cs.length} rows · ${need} slots needed (${free} free)`;
+  bulkInfo.style.color = need > free ? 'var(--vermilion)' : '';
+}
+function splitCsv(line) {
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+    else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+function parseCsv() {
+  const lines = csvBox.value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  if (!lines.length) return;
+  let cols = null, start = 0;
+  const first = splitCsv(lines[0]).map((x) => x.toLowerCase());
+  if (first.includes('login_username') && first.includes('login_password')) {
+    cols = { t: first.indexOf('name'), u: first.indexOf('login_username'), p: first.indexOf('login_password'), o: first.indexOf('login_totp'), n: first.indexOf('notes') };
+    start = 1;
+  } else if (first.includes('name') && first.includes('username') && first.includes('password')) {
+    cols = { t: first.indexOf('name'), u: first.indexOf('username'), p: first.indexOf('password'), o: first.indexOf('totp'), n: first.indexOf('note') };
+    start = 1;
+  } else if (first[0] === 'title') { start = 1; }
+  let added = 0;
+  for (let i = start; i < lines.length; i++) {
+    const f = splitCsv(lines[i]);
+    const g = (k) => (k >= 0 && k < f.length ? f[k] : '');
+    const o = cols
+      ? { title: g(cols.t), user: g(cols.u), pass: g(cols.p), totp: g(cols.o), note: g(cols.n) }
+      : { title: g(0), user: g(1), pass: g(2), totp: g(3), note: g(4) };
+    if (!o.title && !o.totp) continue;
+    o.type = (!o.pass && !o.user && o.totp) ? 1 : 0;
+    addBulkRow(o);
+    added++;
+  }
+  showMsg(bulkMsg, `Parsed ${added} row(s). Review below and tap Upload All.`, true);
+}
+
+async function uploadBulk() {
+  const cs = [...bulkRows.querySelectorAll('.rowcard')];
+  if (!cs.length) { showMsg(bulkMsg, 'Add at least 1 row first.', false); return; }
+  let okN = 0, errs = [];
+  try {
+    for (let i = 0; i < cs.length; i++) {
+      const c = cs[i];
+      bulkOtp(c.querySelector('.bo'));
+      const ti = c.querySelector('.bti').value.trim();
+      const tp = +c.querySelector('.bt').value;
+      const ot = c.querySelector('.bo').value.trim();
+      if (!ti) { errs.push(`Row ${i+1}: missing title`); continue; }
+      if (tp === 1 && !ot) { errs.push(`Row ${i+1}: 2FA key required`); continue; }
+      showMsg(bulkMsg, `Staging ${i + 1} / ${cs.length}…`);
+      const r = await sendCmd({
+        c: 'ENTRY', tok, stage: 1, idx: -1, type: tp,
+        title: ti, user: c.querySelector('.bu').value,
+        pass: c.querySelector('.bp').value, totp: ot,
+        alg: +c.querySelector('.ba').value, dig: +c.querySelector('.bd').value,
+        per: +c.querySelector('.bpe').value, note: c.querySelector('.bn').value,
+        fav: c.querySelector('.bf').checked ? 1 : 0,
+      });
+      if (r.ok && r.st === 'STAGED') okN++;
+      else errs.push(`Row ${i+1}: ${r.err || 'rejected'}`);
+    }
+    if (!okN) { showMsg(bulkMsg, 'Nothing staged: ' + errs.join('; '), false); return; }
+    showMsg(bulkMsg, `Encrypting ${okN} entries to SD in 1 write…`);
+    const cr = await sendCmd({ c: 'COMMIT', tok }, false, 25000);
+    if (cr.ok) {
+      clearBulk(); csvBox.value = '';
+      showMsg(bulkMsg, `Saved ${okN} entry/entries in 1 atomic write.` + (errs.length ? ` (Skipped: ${errs.join('; ')})` : ''), true);
+      await loadList();
+    } else {
+      showMsg(bulkMsg, `SD save failed (${cr.err || 'err'}) — rolled back cleanly.`, false);
+      await loadList();
+    }
+  } catch (e) {
+    if (okN > 0) sendCmd({ c: 'DISCARD', tok }).catch(() => {});
+    showMsg(bulkMsg, e.message || 'BLE link lost — uncommitted rows discarded.', false);
+  }
+}
+
+async function saveAndExit() {
+  try { await sendCmd({ c: 'STOP', tok }); } catch (e) {}
+  bleDisconnect();
+}
+</script>
+</body>
+</html>
