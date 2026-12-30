@@ -4,7 +4,7 @@
 
 **Offline-first hardware password manager & TOTP 2FA authenticator for the M5Stack Cardputer-ADV.**
 
-[Open BLE Portal ↗](https://nullspinach.github.io/NullKey/) · [How It Works](#how-to-use-the-ble-portal) · [Security Model](#security-model)
+[Open BLE Portal ↗](https://nullkey-nullspinach.vercel.app/) · [How It Works](#how-to-use-the-ble-portal) · [Security Model](#security-model)
 
 <img src="previews/nullkey_ble_portal_preview.png" width="900" alt="NullKey Web Bluetooth companion portal in washi paper styling with calligraphic ensō brush stroke, Buddy leaf-key emblem, and vermilion hanko seal">
 
@@ -12,11 +12,11 @@
 
 NullKey keeps your encrypted vault (`NSK2` · AES-256-GCM + PBKDF2-SHA256) strictly on your Cardputer-ADV microSD card and types passwords and live 2FA codes straight over **Bluetooth Low Energy HID** — zero cables, zero cloud, zero logs.
 
-This repository currently hosts the **zero-backend Web Bluetooth companion portal** on GitHub Pages (firmware source release coming after hardware verification & docs polish).
+This repository currently hosts the **zero-backend Web Bluetooth companion portal** on Vercel (firmware source release coming after hardware verification & docs polish).
 
 ## Live Companion Portal
 
-**[https://nullspinach.github.io/NullKey/](https://nullspinach.github.io/NullKey/)**
+**[https://nullkey-nullspinach.vercel.app/](https://nullkey-nullspinach.vercel.app/)**
 
 - **iPhone / iPad:** Open the link above in **[Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)** (Apple blocks Web Bluetooth in Safari). Once loaded, the service worker caches it for offline use while keeping Wi-Fi/5G alive.
 - **Android / Windows / macOS / Linux:** Open directly in **Chrome**, **Edge**, or **Brave**.
@@ -25,7 +25,7 @@ This repository currently hosts the **zero-backend Web Bluetooth companion porta
 ## How to Use the BLE Portal
 
 1. Unlock NullKey on your Cardputer-ADV and press **`Fn + P`** (no reboot required).
-2. Open **[nullspinach.github.io/NullKey](https://nullspinach.github.io/NullKey/)** and tap **Connect NullKey**.
+2. Open **[nullkey-nullspinach.vercel.app](https://nullkey-nullspinach.vercel.app/)** and tap **Connect NullKey**.
 3. On first pairing, enter the **BLE Link Key** shown on the Cardputer display.
 4. Once bonded, enter the rotating **6-digit Portal PIN** shown on screen.
 5. UTC clock syncs automatically on unlock. Add single entries, paste CSVs (Bitwarden/Chrome headers auto-detected), or bind `otpauth://` / Base32 2FA seeds in one atomic encrypted SD write.
