@@ -1,0 +1,10 @@
+# Third-Party Notices
+
+NullKey itself is licensed under **GNU AGPL-3.0-or-later** (`LICENSE`, `NOTICE`). Third-party components retain their original licenses:
+
+- **NullSpinach Buddy, `ns_keymap`, `palettes.inc`, `codec.inc`, and display driver patterns:** Adapted from `nullspinach/Side-A` (same author).
+- **8×8 Bitmap Font (`firmware/main/font.inc`):** `font8x8_basic` by Daniel Hepper, public domain.
+- **Cryptographic primitives:** `mbedTLS` (Apache-2.0 / GPL-2.0 dual, via Espressif ESP-IDF v5.5).
+- **USB stack:** `espressif/esp_tinyusb` & `tinyusb` (Apache-2.0 / MIT).
+- **BLE stack:** Apache Mynewt NimBLE via Espressif ESP-IDF v5.5 (Apache-2.0).
+- **QR encoder (`firmware/main/qrcode_min.c`):** Clean original ISO/IEC 18004 Level-L Versions 1–5 implementation (originally MIT; distributed in NullKey under AGPL-3.0-or-later).

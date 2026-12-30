@@ -1,4 +1,4 @@
-const CACHE = 'nullkey-kagi-v18.0';
+const CACHE = 'nullkey-kagi-v18.1';
 const ASSETS = [
   './',
   './index.html',

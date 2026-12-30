@@ -1,7 +1,7 @@
 {
   "name": "NullKey — 零鍵",
   "short_name": "NullKey",
-  "description": "Offline-first hardware vault companion for NullSpinach Cardputer-ADV (Web Bluetooth).",
+  "description": "Offline-first hardware vault companion for NullSpinach Cardputer-Adv (Web Bluetooth).",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F3EDE1",

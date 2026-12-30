@@ -1,0 +1,28 @@
+# Build artifacts
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+firmware/dependencies.lock
+tests/*.exe
+tests/*.rgb565
+tests/*.bin
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Private vault / SD backups (never commit!)
+*.VLT
+*.BAK
+*.TMP
+*.KEY
+*.DEC
+*.csv
+*.json
+!tools/*.json
+!portal/manifest.json
+!manifest.json
+.env
+legacy/
+dist/*.bin
+dist/SHA256SUMS

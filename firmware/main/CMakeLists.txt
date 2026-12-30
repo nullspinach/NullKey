@@ -1,0 +1,38 @@
+idf_component_register(
+    SRCS
+        "app_main.c"
+        "board.c"
+        "ns_keymap.c"
+        "buddy.c"
+        "buddy_pack.c"
+        "sound_fx.c"
+        "crypto_vault.c"
+        "totp.c"
+        "hid_layouts.c"
+        "hid_usb.c"
+        "hid_ble.c"
+        "clock_sync.c"
+        "portal_core.c"
+        "ble_portal.c"
+        "qrcode_min.c"
+        "ui_art.c"
+    INCLUDE_DIRS "."
+    PRIV_REQUIRES
+        bootloader_support
+        esp_driver_gpio
+        esp_driver_i2c
+        esp_driver_spi
+        esp_driver_i2s
+        esp_driver_rmt
+        esp_driver_sdspi
+        esp_driver_usb_serial_jtag
+        esp_adc
+        esp_lcd
+        esp_timer
+        nvs_flash
+        app_update
+        fatfs
+        mbedtls
+        bt
+        esp_rom
+)

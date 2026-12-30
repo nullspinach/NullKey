@@ -1,0 +1,25 @@
+NullSpinach · NullKey (零鍵)
+Copyright (c) 2026 nullspinach
+
+License
+-------
+NullKey firmware, companion tooling, documentation, and Web Bluetooth portal
+are licensed under the GNU Affero General Public License v3.0 or later
+(SPDX-License-Identifier: AGPL-3.0-or-later). See LICENSE for the full text.
+
+Under AGPL-3.0, if you modify NullKey or host a modified version of the
+NullKey Web Bluetooth portal for others to use over a network, you must make
+your complete corresponding source code available under AGPL-3.0 and preserve
+this copyright and license notice.
+
+Brand & Trademark Notice
+------------------------
+"NullSpinach", "NullKey", "零鍵", and the NullSpinach Buddy artwork are
+origin identifiers of the nullspinach project. Forks and modified builds
+are warmly welcome under AGPL-3.0, provided they clearly indicate they are
+unofficial/modified builds and do not impersonate official NullSpinach
+releases or portals.
+
+Third-Party Components
+----------------------
+Third-party libraries retain their own licenses; see THIRD-PARTY-NOTICES.txt.

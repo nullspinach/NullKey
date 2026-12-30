@@ -1,0 +1,20 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Python test deps
+        run: pip install cryptography
+      - name: Run host tests (keymap, layouts)
+        run: |
+          gcc -DHOST -O2 -Wall -Wextra -Werror -Itests -Ifirmware/main tests/test_keymap.c firmware/main/ns_keymap.c -o tests/test_keymap
+          ./tests/test_keymap
+          gcc -DHOST -O2 -Wall -Wextra -Werror -Ifirmware/main tests/test_layouts.c firmware/main/hid_layouts.c -o tests/test_layouts
+          ./tests/test_layouts
