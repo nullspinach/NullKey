@@ -262,7 +262,7 @@
 
   /* PIN & Auth panel */
   .pin-grid {
-    display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: end;
+    display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start;
     padding: 20px;
     border: 1px solid var(--rule-strong);
     background: var(--paper-elev);
@@ -270,7 +270,48 @@
   #pinInput {
     font-size: 24px; letter-spacing: 0.32em; text-align: center;
     padding: 10px;
+    margin-bottom: 10px;
   }
+  .pin-pad {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    user-select: none;
+  }
+  .pin-pad button {
+    padding: 12px 0; font-size: 16px; font-weight: 500;
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    letter-spacing: 0;
+    touch-action: manipulation;
+  }
+  .pin-pad button:hover { background: var(--indigo-wash); border-color: var(--ink); color: var(--ink); }
+  .pin-pad button:active { background: var(--ink); color: var(--paper); transform: translateY(1px); }
+  .pin-pad button.go { background: var(--vermilion); border-color: var(--vermilion); color: #FAF6EE; font-size: 13px; }
+  .pin-pad button.go:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+  /* Optional inline soft keyboard for iOS Bluefy when BLE HID hides touch keyboard */
+  .soft-kbd {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: var(--paper-sunk);
+    border-top: 1px solid var(--rule-strong);
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 24px rgba(0,0,0,0.12);
+  }
+  .sk-inner { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 5px; }
+  .sk-row { display: flex; gap: 4px; justify-content: center; }
+  .sk-key {
+    flex: 1; min-width: 0; height: 38px; padding: 0 2px;
+    font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none;
+    background: var(--paper-elev); color: var(--ink);
+    border: 1px solid var(--rule-strong); border-radius: 2px;
+    touch-action: manipulation;
+  }
+  .sk-key:hover { background: var(--paper-elev); color: var(--ink); border-color: var(--ink); }
+  .sk-key:active { background: var(--ink); color: var(--paper); }
+  .sk-key.wide { flex: 1.55; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .sk-key.space { flex: 3.8; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); }
+  .sk-key.on { background: var(--indigo); color: var(--paper); border-color: var(--indigo); }
+  .sk-key.done { background: var(--vermilion); color: #FAF6EE; border-color: var(--vermilion); }
+  body.sk-open main { padding-bottom: 245px; }
   .meta-note { font-size: 11.5px; color: var(--ink-soft); }
   .feedback { margin-top: 10px; font-size: 11.5px; min-height: 18px; }
   .feedback.ok { color: var(--moss); font-weight: 600; }
@@ -520,10 +561,25 @@
         <label for="pinInput">6-Digit One-Time PIN</label>
         <input id="pinInput" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000"
                onkeydown="if(event.key==='Enter')authPortal()">
+        <div class="pin-pad" aria-label="On-screen PIN keypad">
+          <button type="button" onclick="tapPin('1')">1</button>
+          <button type="button" onclick="tapPin('2')">2</button>
+          <button type="button" onclick="tapPin('3')">3</button>
+          <button type="button" onclick="tapPin('4')">4</button>
+          <button type="button" onclick="tapPin('5')">5</button>
+          <button type="button" onclick="tapPin('6')">6</button>
+          <button type="button" onclick="tapPin('7')">7</button>
+          <button type="button" onclick="tapPin('8')">8</button>
+          <button type="button" onclick="tapPin('9')">9</button>
+          <button type="button" onclick="tapPin('BS')" aria-label="Backspace">⌫</button>
+          <button type="button" onclick="tapPin('0')">0</button>
+          <button type="button" class="go" onclick="authPortal()" aria-label="Unlock">↵</button>
+        </div>
       </div>
       <div>
         <div class="meta-note" style="margin-bottom:10px;">
           Read the <strong>PORTAL PIN</strong> displayed on your Cardputer-Adv screen.
+          Use the <strong>on-screen keypad</strong> on iPhone (BLE HID hides the iOS keyboard while connected).
           After 5 failed attempts the BLE sync session locks and wipes itself cleanly.
         </div>
         <div class="btn-row">
@@ -543,6 +599,7 @@
         <span id="clockBadge" style="margin-left:14px;font-size:11px;color:var(--moss);"></span>
       </div>
       <div class="btn-row">
+        <button id="kbdToggleBtn" type="button" class="ghost sm" onclick="toggleSoftKbd()">Keys</button>
         <button type="button" class="ghost sm" onclick="syncClock(false)">Sync Clock</button>
         <button type="button" class="ghost sm" onclick="loadList()">Refresh</button>
         <button type="button" class="seal sm" onclick="saveAndExit()">Save &amp; Exit</button>
@@ -660,6 +717,10 @@
   </footer>
 </main>
 
+<div id="softKbd" class="soft-kbd hidden" role="group" aria-label="On-screen keyboard">
+  <div id="softKbdInner" class="sk-inner"></div>
+</div>
+
 <script>
 const SVC_UUID  = '7a9e0001-4b2c-4f8d-9c31-6e5a8d10b4c7';
 const RX_UUID   = '7a9e0002-4b2c-4f8d-9c31-6e5a8d10b4c7';
@@ -678,6 +739,86 @@ let seqCtr = 1, activeMtu = 23, txPayCap = 16;
 let pending = new Map();
 let rxReasm = { seq: -1, nextFrag: 0, buf: [] };
 let cmdQueue = Promise.resolve();
+let lastInput = null, skShift = false, skSym = false, authBusy = false;
+
+function tapPin(k) {
+  if (authBusy) return;
+  if (k === 'BS') { pinInput.value = pinInput.value.slice(0, -1); return; }
+  if (pinInput.value.length >= 6) return;
+  pinInput.value += k;
+  if (pinInput.value.length === 6) setTimeout(() => { if (!authBusy && pinInput.value.length === 6 && !authStage.classList.contains('hidden')) authPortal(); }, 120);
+}
+
+/* Track focused text input for optional on-screen keyboard (iOS BLE HID hides native keyboard) */
+document.addEventListener('focusin', (e) => {
+  const t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'hidden' && t.id !== 'pinInput'))) {
+    lastInput = t;
+  }
+});
+
+function renderSoftKbd() {
+  const rowsDef = skSym
+    ? [
+        ['1','2','3','4','5','6','7','8','9','0'],
+        ['!','@','#','$','%','^','&','*','(',')'],
+        ['-','_','=','+','[',']','{','}','/','\\'],
+        ['ABC',':',';','"',"'",',','.','?','~','BS'],
+        ['SPACE','NL','DONE'],
+      ]
+    : [
+        ['1','2','3','4','5','6','7','8','9','0'],
+        ['q','w','e','r','t','y','u','i','o','p'].map((c) => skShift ? c.toUpperCase() : c),
+        ['a','s','d','f','g','h','j','k','l','@'].map((c) => (skShift && c >= 'a' && c <= 'z') ? c.toUpperCase() : c),
+        ['SHF', ...['z','x','c','v','b','n','m'].map((c) => skShift ? c.toUpperCase() : c), '.', 'BS'],
+        ['SYM','SPACE','-','_','DONE'],
+      ];
+  softKbdInner.innerHTML = rowsDef.map((r) => `<div class="sk-row">${r.map((k) => {
+    const cls = k === 'SPACE' ? 'sk-key space' :
+                k === 'DONE' ? 'sk-key wide done' :
+                (k === 'SHF' && skShift) ? 'sk-key wide on' :
+                ['SHF','SYM','ABC','BS','NL'].includes(k) ? 'sk-key wide' : 'sk-key';
+    const lbl = k === 'BS' ? '⌫' : k === 'SHF' ? '⇧' : k === 'SYM' ? '#+=' : k === 'NL' ? '↵' : k === 'SPACE' ? 'space' : k === 'DONE' ? 'Done' : k;
+    return `<button type="button" class="${cls}" data-k="${esc(k)}" onpointerdown="event.preventDefault()" onclick="pressSoftKey(this.dataset.k)">${esc(lbl)}</button>`;
+  }).join('')}</div>`).join('');
+}
+
+function toggleSoftKbd(force) {
+  const show = force === undefined ? softKbd.classList.contains('hidden') : !!force;
+  softKbd.classList.toggle('hidden', !show);
+  document.body.classList.toggle('sk-open', show);
+  if (typeof kbdToggleBtn !== 'undefined') kbdToggleBtn.textContent = show ? 'Hide Keys' : 'Keys';
+  if (show) renderSoftKbd();
+}
+
+function pressSoftKey(k) {
+  if (k === 'DONE') { toggleSoftKbd(false); return; }
+  if (k === 'SHF') { skShift = !skShift; renderSoftKbd(); return; }
+  if (k === 'SYM') { skSym = true; renderSoftKbd(); return; }
+  if (k === 'ABC') { skSym = false; renderSoftKbd(); return; }
+  const el = lastInput;
+  if (!el || !document.body.contains(el)) return;
+  const max = el.maxLength > 0 ? el.maxLength : 4096;
+  const s = el.selectionStart ?? el.value.length;
+  const e = el.selectionEnd ?? el.value.length;
+  if (k === 'BS') {
+    if (s !== e) {
+      el.value = el.value.slice(0, s) + el.value.slice(e);
+      try { el.setSelectionRange(s, s); } catch (err) {}
+    } else if (s > 0) {
+      el.value = el.value.slice(0, s - 1) + el.value.slice(e);
+      try { el.setSelectionRange(s - 1, s - 1); } catch (err) {}
+    }
+  } else {
+    const ch = k === 'SPACE' ? ' ' : k === 'NL' ? '\n' : k;
+    if (ch === '\n' && el.tagName !== 'TEXTAREA') return;
+    if (el.value.length - (e - s) + ch.length > max) return;
+    el.value = el.value.slice(0, s) + ch + el.value.slice(e);
+    try { el.setSelectionRange(s + ch.length, s + ch.length); } catch (err) {}
+    if (skShift && !skSym && /^[A-Z]$/.test(ch)) { skShift = false; renderSoftKbd(); }
+  }
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
 
 /* Theme */
 function toggleTheme() {
@@ -841,7 +982,8 @@ async function bleConnect() {
     authStage.classList.remove('hidden');
     pinInput.value = '';
     setStatus('wait', 'PIN Required');
-    pinInput.focus();
+    /* Don't force-focus native keyboard on touch devices; on-screen PIN pad is ready immediately */
+    if (!matchMedia('(pointer: coarse)').matches) pinInput.focus();
   } catch (e) {
     setStatus('', 'Offline');
     showMsg(connectMsg, e.message || 'Connection cancelled', false);
@@ -856,6 +998,8 @@ function onDisconnected() {
   exitTopBtn.classList.add('hidden');
   appStage.classList.add('hidden');
   authStage.classList.add('hidden');
+  toggleSoftKbd(false);
+  lastInput = null;
   connectStage.classList.remove('hidden');
   showMsg(connectMsg, 'Disconnected from NullKey.', false);
 }
@@ -866,12 +1010,15 @@ function bleDisconnect() {
 }
 
 async function authPortal() {
+  if (authBusy) return;
   const pin = pinInput.value.trim();
   if (pin.length !== 6) { showMsg(authMsg, 'Enter the 6-digit Portal PIN.', false); return; }
+  authBusy = true;
   showMsg(authMsg, 'Verifying…');
   try {
     const r = await sendCmd({ c: 'AUTH', pin });
     if (!r.ok) {
+      pinInput.value = '';
       showMsg(authMsg, r.code === 423 ? 'Portal locked (5 fails).' : 'Wrong PIN.', false);
       if (r.code === 423) setTimeout(bleDisconnect, 600);
       return;
@@ -893,6 +1040,8 @@ async function authPortal() {
     if (!bulkRows.children.length) addBulkRow();
   } catch (e) {
     showMsg(authMsg, e.message, false);
+  } finally {
+    authBusy = false;
   }
 }
 
