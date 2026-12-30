@@ -1,0 +1,16 @@
+{
+  "name": "NullKey — 零鍵",
+  "short_name": "NullKey",
+  "description": "Offline-first hardware vault companion for NullSpinach Cardputer-ADV (Web Bluetooth).",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F3EDE1",
+  "theme_color": "#1F2F3E",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='%23B53A29' rx='10'/%3E%3Crect x='10' y='10' width='108' height='108' fill='none' stroke='%23F3EDE1' stroke-width='4'/%3E%3Ccircle cx='64' cy='50' r='16' fill='none' stroke='%23F3EDE1' stroke-width='6'/%3E%3Cpath d='M64 66v34M64 84h14M64 94h10' stroke='%23F3EDE1' stroke-width='6' stroke-linecap='square'/%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}
