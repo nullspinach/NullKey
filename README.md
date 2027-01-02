@@ -12,6 +12,7 @@
 [![Cipher](https://img.shields.io/badge/Vault-NSK2%20%7C%20AES--256--GCM%20%7C%20PBKDF2-446234.svg?style=flat-square)](docs/Security-and-Architecture.md)
 [![BLE](https://img.shields.io/badge/BLE-LE%20SC%20%2B%20MITM%20%2B%20CTS%20%2B%200x01AE-1F2F3E.svg?style=flat-square)](docs/Security-and-Architecture.md)
 [![Logs](https://img.shields.io/badge/Runtime%20Logs-ZERO-1A1916.svg?style=flat-square)](SECURITY.md)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-E63224.svg?style=flat-square)](https://github.com/nullspinach/NullKey/releases/tag/v1.0.0)
 [![Live Portal](https://img.shields.io/badge/BLE%20Portal-Live%20%26%20Self--Hostable-B53A29.svg?style=flat-square)](https://nullkey-nullspinach.vercel.app/)
 
 **[Live Web Portal](https://nullkey-nullspinach.vercel.app/)** · **[v1.0.0 Releases](https://github.com/nullspinach/NullKey/releases)** · **[Full Wiki / Docs](#-complete-documentation-wiki)** · **[Self-Host Guide](docs/Portal-and-Self-Hosting.md)** · **[Security Policy](SECURITY.md)**
@@ -187,6 +188,17 @@ The M5Stack Cardputer-Adv (`ESP32-S3FN8`) has **no hardware Secure Element**, **
 **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)** — see [LICENSE](LICENSE), [NOTICE](NOTICE), and [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
 If you modify NullKey or host a modified version of the NullKey Web Bluetooth portal for others to use over a network, **you must keep the copyright/license notice and publish your complete corresponding source code under AGPL-3.0**. Unofficial forks are welcome — please clearly label them as modified builds and do not impersonate official `NullSpinach` / `NullKey` releases.
+
+---
+
+## NullSpinach Suite
+
+| Project | What it is | Stack |
+| --- | --- | --- |
+| **[SpinchyBoot · `零起`](https://github.com/nullspinach/SpinchyBoot)** | Multi-ROM microSD shrine bootloader — drop-in `.bin`, isolated `NVS`, SHA-256 verify, 3-tier recovery | ESP32-S3 · C99 · AGPL-3.0 |
+| **[NullKey · `零鍵`](https://github.com/nullspinach/NullKey)** | Offline hardware password manager & TOTP 2FA authenticator with Web Bluetooth sync portal | ESP32-S3 · BLE · AGPL-3.0 |
+| **[Side A](https://github.com/nullspinach/Side-A)** | Offline MP3 + WAV music player with animated MJPEG covers, 400 Buddy moves & 100 palettes | ESP32-S3 · C · MIT |
+| **[Ghost Route](https://nullspinach.github.io/nullspinach/)** | Browser CTF with 5 isometric mazes, 10 original cases & built-in decoding workbench | JS · Web Crypto · Browser |
 
 <div align="center">
   <sub>Made with ink, pixels, and paranoia by <b>NullSpinach</b> · 零鍵</sub>
